@@ -6,7 +6,7 @@ The password retrieval is done inside of [read_login_password()](https://github.
 
 Next, a new memory region is allocated using [egg_secure_realloc()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.h#L80) which is a wrapper for [egg_secure_realloc_full()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.c#L1074).  Strncat is used to copy the user password from the first memory buffer into the second. A pointer to this final memory buffer is returned and stored inside of the global variable login_password inside of [main()](https://github.com/GNOME/gnome-keyring/blob/1c83f5bf6d3fdb646d31d4ac4f0f38c8f5e1ac9d/daemon/gkd-main.c#L1059). It is not until the process terminates (atexit()) that the memory buffer holding the user's password is cleared and overwritten with 0xaa's.
 
-By using the known offset of login_password inside of the .bss section of popular gnome-keyring-daemon release builds, we can reliably and quickly PTRACE into the gnome-keyring-daemon for each logged in user and extract their cleartext password.
+By using the known offset/address of login_password inside of the .bss section of popular gnome-keyring-daemon release builds, we can reliably and quickly PTRACE into the gnome-keyring-daemon for each logged in user and extract their cleartext password.
 
 ![IDA Snippet of gnome-keyring-daemon 3.18.3 login_password flow](https://i.imgur.com/hNInsk1.png)
 
