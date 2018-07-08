@@ -9,3 +9,6 @@ Next, a new memory region is allocated using [egg_secure_realloc()](https://gith
 By using the known offset of login_password inside of the .bss section of popular gnome-keyring-daemon release builds, we can reliably and quickly PTRACE into the gnome-keyring-daemon for each logged in user and extract their cleartext password.
 
 ![IDA Snippet of gnome-keyring-daemon 3.18.3 login_password flow](https://i.imgur.com/hNInsk1.png)
+
+## PIE compiled (ie 3.28.0.2)
+The above method still works for release builds compiled as PIE - however instead of using the exact address of login_password we must calculate it's offset from the image base and determine this at compile time. Mimipenguin beta-2.0 currently supports this. See the target definition for version has the PIE flag enabled and uses an offset instead of an address [3.28.0.2 target](https://github.com/huntergregal/mimipenguin/blob/master/src/gnomeKeyring.c#L22)
