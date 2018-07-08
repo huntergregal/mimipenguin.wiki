@@ -1,10 +1,11 @@
 # Overview
 The gnome-keyring-daemon is passed the user's password through stdin during login using the gnome gui. The password is stored inside of a "secure-memory" region where it is never properly removed/overwritten until the user logs out.
 
-# Technical Details (gnome-keyring-daemon 3.18.3)
+## Technical Details (gnome-keyring-daemon 3.18.3)
 The password retrieval is done inside of [read_login_password()](https://github.com/GNOME/gnome-keyring/blob/1c83f5bf6d3fdb646d31d4ac4f0f38c8f5e1ac9d/daemon/gkd-main.c#L444). Here a "secure-memory" region is allocated using [egg_secure_alloc()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.h#L77) which is a wrapper for [egg_secure_alloc_full()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.c#L1018). The user password is then read into this memory region.
 
 Next, a new memory region is allocated using [egg_secure_realloc()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.h#L80) which is a wrapper for [egg_secure_realloc_full()](https://github.com/GNOME/gnome-keyring/blob/gnome-3-18/egg/egg-secure-memory.c#L1074).  Strncat is used to copy the user password from the first memory buffer into the second. A pointer to this final memory buffer is returned and stored inside of the global variable login_password inside of [main()](https://github.com/GNOME/gnome-keyring/blob/1c83f5bf6d3fdb646d31d4ac4f0f38c8f5e1ac9d/daemon/gkd-main.c#L1059). It is not until the process terminates (atexit()) that the memory buffer holding the user's password is cleared and overwritten with 0xaa's.
 
 By using the known offset of login_password inside of the .bss section of popular gnome-keyring-daemon release builds, we can reliably and quickly PTRACE into the gnome-keyring-daemon for each logged in user and extract their cleartext password.
 
+![IDA Snippet of gnome-keyring-daemon 3.18.3 login_password flow](https://i.imgur.com/hNInsk1.png)
