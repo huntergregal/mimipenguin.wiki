@@ -1,3 +1,6 @@
+# Deprecated
+This research has been deprecated in favor of the original "needle" technique which supports a wider range of targets.
+
 # Overview
 The gnome-keyring-daemon is passed the user's password through stdin during login using the gnome gui. The password is stored inside of a "secure-memory" region where it is never properly removed/overwritten until the user logs out.
 
