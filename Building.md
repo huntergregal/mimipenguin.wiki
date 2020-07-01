@@ -12,7 +12,7 @@ make
 
 Install instructions for Ubuntu 16 -> 20 (64bit)
 ```
-sudo apt-get install make git gcc-multilib
+sudo apt-get install make git gcc-multilib libcrypt libcrypt:i386
 git clone https://github.com/huntergregal/mimipenguin
 cd mimipenguin
 make
